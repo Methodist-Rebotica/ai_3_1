@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>Задание: Промт, Картинка и Стиль</title>
+  <style>
+    :root {
+      --reb-pink: #ED3269;
+      --reb-pink-light: #FAD1DE;
+      --reb-dark: #1E1E1E;
+      --reb-bg: #F5F7FA;
+      --card-bg: #FFFFFF;
+      --border-color: #E2E8F0;
+      --success-color: #22C55E;
+      --error-color: #EF4444;
+      --card-blue: #5A67D8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background-color: var(--reb-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 30px 20px;
+      color: var(--reb-dark);
+    }
+
+    .logo {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      height: 30px;
+      z-index: 10;
+    }
+
+    .main-container {
+      max-width: 1100px;
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: 30px;
+      padding: 40px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.06);
+      position: relative;
+      border: 1px solid var(--border-color);
+    }
+
+    .header-text {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--reb-dark);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: #64748B;
+      background: #F1F5F9;
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* Игровая зона */
+    .game-area {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    /* Банки элементов */
+    .banks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: #F8FAFC;
+      padding: 25px;
+      border-radius: 20px;
+      border: 2px dashed #CBD5E1;
+    }
+
+    .bank-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #475569;
+      text-align: center;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .images-bank, .styles-bank {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    /* Интерактивные картинки-ответы */
+    .image-item {
+      width: 180px;
+      height: 140px;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      border: 3px solid transparent;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      user-select: none;
+      background: white;
+    }
+
+    .image-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+    }
+
+    .image-item.selected {
+      border-color: var(--reb-pink);
+      box-shadow: 0 0 0 4px var(--reb-pink-light);
+      transform: scale(1.05);
+      z-index: 2;
+    }
+
+    /* Интерактивные стили-ответы */
+    .style-item {
+      background: white;
+      border: 2px solid #CBD5E1;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: 700;
+      color: var(--card-blue);
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      font-size: 1.1rem;
+    }
+
+    .style-item:hover {
+      transform: translateY(-3px);
+      border-color: var(--card-blue);
+      box-shadow: 0 6px 12px rgba(90, 103, 216, 0.15);
+    }
+
+    .style-item.selected {
+      border-color: var(--reb-pink);
+      background: var(--reb-pink-light);
+      color: var(--reb-pink);
+      box-shadow: 0 0 0 3px rgba(237, 50, 105, 0.2);
+      transform: scale(1.05);
+    }
+
+    /* Зона с промтами и слотами */
+    .match-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .match-row {
+      display: flex;
+      gap: 25px;
+      align-items: stretch;
+      justify-content: center;
+      background: white;
+      border: 1px solid #E2E8F0;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+    }
+
+    /* Карточка промта */
+    .blue-card {
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: white;
+      width: 320px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .blue-card-header {
+      background: var(--card-blue);
+      color: white;
+      font-weight: 700;
+      padding: 12px 16px;
+      font-size: 1.05rem;
+    }
+
+    .blue-card-text {
+      padding: 20px 16px;
+      font-size: 1rem;
+      color: #333;
+      line-height: 1.5;
+      flex-grow: 1;
+    }
+
+    /* Колонка для слотов (Картинка + Стиль) */
+    .slots-col {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    /* Слоты */
+    .slot {
+      background: #F1F5F9;
+      border: 2px dashed #CBD5E1;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .slot::after {
+      color: #94A3B8;
+      font-size: 0.95rem;
+      font-weight: 600;
+      position: absolute;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .slot-image {
+      width: 200px;
+      height: 150px;
+    }
+    .slot-image::after { content: 'Вставить картинку'; }
+
+    .slot-style {
+      width: 200px;
+      height: 55px;
+      border-radius: 30px; /* Чтобы стиль-пилюля красиво вписывалась */
+    }
+    .slot-style::after { content: 'Вставить стиль'; }
+
+    /* Подсветка и заполнение */
+    .slot.highlight {
+      background: #FEF2F2;
+      border-color: var(--reb-pink);
+    }
+    
+    .slot.highlight::after {
+      color: var(--reb-pink);
+    }
+
+    .slot.filled {
+      border: 2px solid var(--success-color);
+      background: transparent;
+      cursor: default;
+    }
+
+    .slot.filled::after {
+      opacity: 0;
+    }
+
+    .slot.filled .style-item {
+      border-color: transparent;
+      box-shadow: none;
+      background: transparent;
+      color: var(--success-color);
+      cursor: default;
+    }
+
+    .slot.filled .image-item {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      border: none;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    /* Анимации */
+    .shake {
+      animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+      background: #FEF2F2 !important;
+      border-color: var(--error-color) !important;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-2px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+      40%, 60% { transform: translate3d(6px, 0, 0); }
+    }
+
+    .pop {
+      animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Модальное окно */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(30, 30, 30, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      background: white;
+      padding: 40px;
+      border-radius: 24px;
+      text-align: center;
+      max-width: 450px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+      transform: scale(0.8);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+
+    .character-modal-img {
+      width: 150px;
+      height: 150px;
+      object-fit: contain;
+      margin-bottom: 20px;
+      animation: pop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .modal-card h2 {
+      font-size: 1.8rem;
+      color: var(--reb-dark);
+      margin-bottom: 15px;
+    }
+    
+    .modal-card p {
+      font-size: 1.1rem;
+      color: #475569;
+      margin-bottom: 25px;
+      line-height: 1.5;
+    }
+
+    .modal-btn {
+      background: var(--reb-pink);
+      color: white;
+      border: none;
+      padding: 14px 35px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #D12558;
+      transition: all 0.1s;
+    }
+
+    .modal-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 #D12558;
+    }
+
+    @media (max-width: 768px) {
+      .main-container { padding: 25px 15px; }
+      .title { font-size: 1.8rem; }
+      .logo { height: 30px; top: 15px; right: 15px; }
+      .match-row { flex-direction: column; align-items: center; }
+      .blue-card { width: 100%; max-width: 350px; }
+      .slots-col { flex-direction: row; flex-wrap: wrap; }
+      .slot-image, .slot-style { width: 150px; }
+    }
+  </style>
+</head>
+<body>
+
+  <img src="logo.png" alt="Rebotica" class="logo">
+
+  <div class="main-container">
+    <div class="header-text">
+      <h1 class="title">Сборка промта</h1>
+      <div class="subtitle">Подбери к каждому промту правильную картинку и её стиль!</br> (кликни на картинку или стиль, а затем, кликни на место куда хочешь их перенести)</div>
+    </div>
+
+    <div class="game-area">
+      
+      <!-- Банки элементов -->
+      <div class="banks-container">
+        <div>
+          <div class="bank-title">🖼️ Картинки</div>
+          <div class="images-bank" id="imagesBank"></div>
+        </div>
+        <hr style="border: none; border-top: 1px solid #E2E8F0; margin: 5px 0;">
+        <div>
+          <div class="bank-title">🎨 Стили</div>
+          <div class="styles-bank" id="stylesBank"></div>
+        </div>
+      </div>
+
+      <!-- Зона с промтами -->
+      <div class="match-rows" id="matchRows">
+        <!-- Ряды генерируются через JS -->
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- Модальное окно победы -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal-card">
+      <img src="neiro.png" alt="Нейро" class="character-modal-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'150\' height=\'150\'><rect width=\'150\' height=\'150\' fill=\'%231E1E1E\' rx=\'20\'/><text x=\'50%\' y=\'50%\' fill=\'white\' font-size=\'20\' text-anchor=\'middle\' dy=\'.3em\'>Нейро</text></svg>'">
+      <h2>Отличная работа!</h2>
+      <p>Ты великолепно сопоставил все промты, картинки и стили. Нейро гордится тобой!</p>
+      <button class="modal-btn" onclick="closeModal()">ОК</button>
+    </div>
+  </div>
+
+  <script>
+    // Данные для игры
+    const gameData = [
+      { 
+        id: 'realism', 
+        img: 'Рисунок1.jpg', 
+        style: 'Реализм!', 
+        promptId: 'Промт № 1',
+        promptText: 'Картина портрета человека под именем Саша. Саша хочет создать свой портрет, чтобы максимально правдоподобно запечатлеть свои черты с помощью красок.' 
+      },
+      { 
+        id: 'surrealism', 
+        img: 'Рисунок2.jpg', 
+        style: 'Сюрреализм!', 
+        promptId: 'Промт № 2',
+        promptText: 'Пустынный пейзаж с одиноким засохшим деревом. Картина должна выглядеть как сон или фантастика, где привычная реальность сильно искажается.' 
+      },
+      { 
+        id: 'cubism', 
+        img: 'Рисунок3.png', 
+        style: 'Кубизм!', 
+        promptId: 'Промт № 3',
+        promptText: 'Натюрморт с кувшином и фруктами. Изображение должно быть разбито на строгие геометрические фигуры с яркими цветовыми пятнами.' 
+      }
+    ];
+
+    // Текущий выбранный элемент: { el: DOMElement, type: 'image' | 'style', id: string }
+    let selectedItem = null; 
+    let matchedCount = 0;
+    const totalMatchesNeeded = gameData.length * 2; // По 2 совпадения на промт (картинка + стиль)
+
+    const imagesBank = document.getElementById('imagesBank');
+    const stylesBank = document.getElementById('stylesBank');
+    const matchRows = document.getElementById('matchRows');
+    const modal = document.getElementById('successModal');
+
+    // Перемешивание
+    function shuffle(array) {
+      let currentIndex = array.length, randomIndex;
+      while (currentIndex !== 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+      }
+      return array;
+    }
+
+    // Инициализация
+    function initGame() {
+      matchedCount = 0;
+      imagesBank.innerHTML = '';
+      stylesBank.innerHTML = '';
+      matchRows.innerHTML = '';
+
+      const shuffledImages = shuffle([...gameData]);
+      const shuffledStyles = shuffle([...gameData]);
+
+      // Отрисовка банка картинок
+      shuffledImages.forEach((item, index) => {
+        const imageCard = document.createElement('div');
+        imageCard.className = 'image-item pop';
+        imageCard.dataset.id = item.id;
+        imageCard.dataset.type = 'image';
+        imageCard.style.animationDelay = `${index * 0.1}s`;
+        
+        imageCard.innerHTML = `<img src="${item.img}" alt="Изображение">`;
+        imageCard.addEventListener('click', () => handleItemClick(imageCard, 'image'));
+        imagesBank.appendChild(imageCard);
+      });
+
+      // Отрисовка банка стилей
+      shuffledStyles.forEach((item, index) => {
+        const styleCard = document.createElement('div');
+        styleCard.className = 'style-item pop';
+        styleCard.dataset.id = item.id;
+        styleCard.dataset.type = 'style';
+        styleCard.style.animationDelay = `${index * 0.1}s`;
+        
+        styleCard.textContent = item.style;
+        styleCard.addEventListener('click', () => handleItemClick(styleCard, 'style'));
+        stylesBank.appendChild(styleCard);
+      });
+
+      // Отрисовка рядов с промтами
+      gameData.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'match-row pop';
+        
+        // Карточка промта
+        const promptCard = document.createElement('div');
+        promptCard.className = 'blue-card';
+        promptCard.innerHTML = `
+          <div class="blue-card-header">${item.promptId}</div>
+          <div class="blue-card-text">${item.promptText}</div>
+        `;
+        
+        // Колонка для слотов
+        const slotsCol = document.createElement('div');
+        slotsCol.className = 'slots-col';
+
+        // Слот для картинки
+        const imgSlot = document.createElement('div');
+        imgSlot.className = 'slot slot-image';
+        imgSlot.dataset.matchId = item.id;
+        imgSlot.dataset.type = 'image';
+        imgSlot.addEventListener('click', () => handleSlotClick(imgSlot));
+        
+        // Слот для стиля
+        const styleSlot = document.createElement('div');
+        styleSlot.className = 'slot slot-style';
+        styleSlot.dataset.matchId = item.id;
+        styleSlot.dataset.type = 'style';
+        styleSlot.addEventListener('click', () => handleSlotClick(styleSlot));
+        
+        slotsCol.appendChild(imgSlot);
+        slotsCol.appendChild(styleSlot);
+
+        row.appendChild(promptCard);
+        row.appendChild(slotsCol);
+        matchRows.appendChild(row);
+      });
+    }
+
+    // Обработка клика по элементу в банке (картинка или стиль)
+    function handleItemClick(element, type) {
+      // Если элемент уже вставлен в слот, ничего не делаем
+      if (element.parentElement.classList.contains('slot')) return;
+
+      // Снимаем выделение со всех элементов
+      document.querySelectorAll('.image-item, .style-item').forEach(el => el.classList.remove('selected'));
+      
+      // Выделяем текущий
+      element.classList.add('selected');
+      selectedItem = {
+        el: element,
+        type: type,
+        id: element.dataset.id
+      };
+
+      // Подсвечиваем только подходящие слоты
+      document.querySelectorAll('.slot').forEach(slot => {
+        slot.classList.remove('highlight'); // Сбрасываем старые подсветки
+        if (!slot.classList.contains('filled') && slot.dataset.type === type) {
+          slot.classList.add('highlight');
+        }
+      });
+    }
+
+    // Обработка клика по слоту
+    function handleSlotClick(slotEl) {
+      // Если ничего не выбрано, или слот заполнен, или тип не совпадает
+      if (!selectedItem || slotEl.classList.contains('filled') || slotEl.dataset.type !== selectedItem.type) {
+        return;
+      }
+
+      const targetId = slotEl.dataset.matchId;
+
+      // Убираем подсветку слотов
+      document.querySelectorAll('.slot').forEach(s => s.classList.remove('highlight'));
+
+      if (targetId === selectedItem.id) {
+        // Правильный ответ!
+        selectedItem.el.classList.remove('selected');
+        
+        slotEl.appendChild(selectedItem.el);
+        slotEl.classList.add('filled');
+        
+        selectedItem = null;
+        matchedCount++;
+
+        // Проверка на победу (нужно 6 совпадений)
+        if (matchedCount === totalMatchesNeeded) {
+          setTimeout(() => {
+            modal.classList.add('active');
+          }, 500);
+        }
+      } else {
+        // Неправильный ответ!
+        slotEl.classList.add('shake');
+        selectedItem.el.classList.remove('selected');
+        selectedItem = null;
+        
+        setTimeout(() => {
+          slotEl.classList.remove('shake');
+        }, 500);
+      }
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+    }
+
+    // Запуск
+    initGame();
+  </script>
+</body>
+</html>
